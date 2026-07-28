@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="Starbucks Smoke Suite" verbose="2">
+    <test name="SB-004 GIFT CARDS Link Test">
+        <classes>
+            <class name="tests.StarbucksSmokeTest">
+                <methods>
+                    <include name="testGiftCardsLinkClickable"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+
+    <test name="Starbucks Full Smoke Suite">
+        <classes>
+            <class name="tests.StarbucksSmokeTest">
+                <methods>
+                    <include name="testHomepageLoadsAfterCookieConsent"/>
+                    <include name="testMenuLinkClickable"/>
+                    <include name="testRewardsLinkClickable"/>
+                    <include name="testGiftCardsLinkClickable"/>
+                    <include name="testStoreLocatorLinkClickable"/>
+                    <include name="testSignInLinkClickable"/>
+                    <include name="testJoinNowLinkClickable"/>
+                    <include name="testCookieConsentBannerDismissal"/>
+                    <include name="testProductPromotionsDisplay"/>
+                    <include name="testPageLoadNoJavaScriptErrors"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+</suite>
+

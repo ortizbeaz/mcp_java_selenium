@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starbucks Homepage - Exploratory Testing Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+        }
+        header {
+            border-bottom: 4px solid #00704A;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        h1 {
+            color: #00704A;
+            margin-bottom: 10px;
+        }
+        h2 {
+            color: #00704A;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-left: 5px solid #00704A;
+            padding-left: 15px;
+        }
+        h3 {
+            color: #444;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        .metadata {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .metadata-item {
+            border-left: 3px solid #00704A;
+            padding-left: 10px;
+        }
+        .metadata-item strong {
+            display: block;
+            color: #00704A;
+            font-size: 0.9em;
+        }
+        .metadata-item span {
+            display: block;
+            color: #666;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background: #00704A;
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        .scenario-card {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #fafafa;
+        }
+        .scenario-card h3 {
+            color: #00704A;
+            margin-top: 0;
+        }
+        .scenario-id {
+            display: inline-block;
+            background: #00704A;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.85em;
+            margin-right: 10px;
+        }
+        .complexity-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.85em;
+            margin-right: 10px;
+        }
+        .complexity-basic {
+            background: #d4edda;
+            color: #155724;
+        }
+        .complexity-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .complexity-complex {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .estimation-section {
+            background: #f0f8f5;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .estimation-table {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .estimation-table input[type="number"] {
+            width: 80px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+        .estimation-row {
+            display: grid;
+            grid-template-columns: 200px 1fr 1fr 1fr 1fr 1fr 1fr;
+            gap: 10px;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+        .estimation-row:last-child {
+            border-bottom: none;
+        }
+        .estimation-row.header {
+            font-weight: bold;
+            background: #f5f5f5;
+        }
+        .estimation-row.totals {
+            font-weight: bold;
+            background: #e8f5e9;
+            border-top: 2px solid #00704A;
+        }
+        .screenshot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .screenshot-item {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .screenshot-item img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .screenshot-item .caption {
+            padding: 10px;
+            background: #f9f9f9;
+            font-size: 0.9em;
+            color: #666;
+            border-top: 1px solid #ddd;
+        }
+        .risk-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ff9800;
+            background: #fff8e1;
+        }
+        .risk-item strong {
+            color: #ff9800;
+        }
+        footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            color: #999;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>☕ Starbucks.com Homepage - Exploratory Testing Report</h1>
+            <p style="color: #666; margin-top: 10px;">Comprehensive smoke test analysis and automation planning</p>
+        </header>
+
+        <!-- Metadata Section -->
+        <section>
+            <h2>Exploration Metadata</h2>
+            <div class="metadata">
+                <div class="metadata-item">
+                    <strong>Testing Intensity</strong>
+                    <span>Smoke - Critical paths & blockers only</span>
+                </div>
+                <div class="metadata-item">
+                    <strong>Navigation Depth</strong>
+                    <span>Level 0 (Homepage only)</span>
+                </div>
+                <div class="metadata-item">
+                    <strong>Exploration Limits</strong>
+                    <span>Basic preset (20 pages, 2 pagination, 5 scrolls, 100 items)</span>
+                </div>
+                <div class="metadata-item">
+                    <strong>Cookie Handling</strong>
+                    <span>Accept all cookies</span>
+                </div>
+                <div class="metadata-item">
+                    <strong>Test Types Included</strong>
+                    <span>Positive, Navigation</span>
+                </div>
+                <div class="metadata-item">
+                    <strong>Repository State</strong>
+                    <span>Brownfield (compiled, source missing)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page Exploration Summary -->
+        <section>
+            <h2>Page Exploration Summary</h2>
+            <h3>Discovered Pages</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Page ID</th>
+                        <th>Page Name</th>
+                        <th>URL</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>P-001</td>
+                        <td>Starbucks Homepage</td>
+                        <td>https://www.starbucks.com</td>
+                        <td>✓ Explored</td>
+                        <td>Entry point; hero section, product promotions, global navigation</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p><strong>Pages Visited:</strong> 1 (homepage only per depth=0 scope)</p>
+            <p><strong>Blocking Elements:</strong> 1 (cookie consent banner - successfully dismissed)</p>
+        </section>
+
+        <!-- Screenshots Section -->
+        <section>
+            <h2>Visual Evidence</h2>
+            <div class="screenshot-grid">
+                <div class="screenshot-item">
+                    <img src="01_starbucks_homepage_initial.png" alt="Initial homepage with cookie banner">
+                    <div class="caption"><strong>Screenshot 1:</strong> Homepage entry with cookie consent banner visible. Shows TrustArc consent UI blocking above-the-fold content. Essential for validating cookie handling automation.</div>
+                </div>
+                <div class="screenshot-item">
+                    <img src="02_starbucks_after_cookie_consent.png" alt="Homepage after cookie acceptance">
+                    <div class="caption"><strong>Screenshot 2:</strong> After clicking "Agree" button. Banner is dismissed. Hero section with "It's a great day for coffee" and global nav (MENU, REWARDS, GIFT CARDS, Find a store, Sign in, Join now) are visible and interactive.</div>
+                </div>
+                <div class="screenshot-item">
+                    <img src="03_starbucks_content_scroll1.png" alt="Scrolled homepage content">
+                    <div class="caption"><strong>Screenshot 3:</strong> After scrolling down. Product promotions visible: "New Blended Energy Refreshers", "Last chance for s'mores", "It's Starbucks summer", "New Passionfruit Guava Refreshers", "Go-to favorites + protein boost". Confirms dynamic content loads properly.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Test Scenarios -->
+        <section>
+            <h2>Generated Test Scenarios</h2>
+            <p>All scenarios below are smoke-level tests targeting critical happy paths from the homepage entry point. Each test validates a single business flow or blocker.</p>
+
+            <!-- SB-001 -->
+            <div class="scenario-card">
+                <h3>
+                    <span class="scenario-id">SB-001</span>
+                    Homepage Loads Without Errors After Cookie Consent
+                </h3>
+                <div style="margin-bottom: 10px;">
+                    <span class="complexity-badge complexity-basic">Basic</span>
+                    <strong>Type:</strong> Positive | <strong>Depth:</strong> 0
+                </div>
+                <div>
+                    <strong>Business Value:</strong> Ensures homepage is accessible and cookie compliance blocking is handled correctly.
+                </div>
+                <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 3px;">
+                    <strong>Steps:</strong>
+                    <ol style="margin-left: 20px; margin-top: 5px;">
+                        <li>Navigate to https://www.starbucks.com</li>
+                        <li>Wait for page load (document.readyState == "complete")</li>
+                        <li>Locate and click cookie consent banner "Agree" button (class="truste-button2")</li>
+                        <li>Verify banner disappears</li>
+                        <li>Verify no JavaScript console errors</li>
+                    </ol>
+                    <strong style="margin-top: 10px; display: block;">Expected Result:</strong> Homepage displays correctly with banner dismissed, no errors logged, page usable.
+                </div>
+            </div>
+
+            <!-- SB-002 -->
+            <div class="scenario-card">
+                <h3>
+                    <span class="scenario-id">SB-002</span>
+                    Global Navigation - MENU Link Clickable
+                </h3>
+                <div style="margin-bottom: 10px;">
+                    <span class="complexity-badge complexity-basic">Basic</span>
+                    <strong>Type:</strong> Navigation | <strong>Depth:</strong> 0
+                </div>
+                <div>
+                    <strong>Business Value:</strong> MENU is the primary product discovery CTA; must be accessible from homepage.
+                </div>
+                <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 3px;">
+                    <strong>Locator Validation:</strong> <code>a[href*="/menu"]</code>
+                    <div style="margin-top: 5px;"><strong>DOM Match:</strong> ✓ Exactly 1 element, visible, clickable</div>
+                    <strong style="margin-top: 10px; display: block;">Expected Result:</strong> MENU link visible in global nav, href points to https://www.starbucks.com/menu, element clickable.
+                </div>
+            </div>
+
+            <!-- SB-003 -->
+            <div class="scenario-card">
+                <h3>
+                    <span class="scenario-id">SB-003</span>
+                    Global Navigation - REWARDS Link Clickable
+                </h3>
+                <div style="margin-bottom: 10px;">
+                    <span class="complexity-badge complexity-basic">Basic</span>
+                    <strong>Type:</strong> Navigation | <strong>Depth:</strong> 0
+                </div>
+                <div>
+                    <strong>Business Value:</strong> REWARDS program is key revenue driver; link must be discoverable on homepage.
+                </div>
+                <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 3px;">
+                    <strong>Locator Validation:</strong> <code>a[href*="/rewards"]</code>
+                    <div style="margin-top: 5px;"><strong>DOM Match:</strong> ✓ Exactly 1 element, visible, clickable</div>
+                    <strong style="margin-top: 10px; display: block;">Expected Result:</strong> REWARDS link visible in global nav, href points to https://www.starbucks.com/rewards, element clickable.
+                </div>
+            </div>
+
+            <!-- SB-004 -->
+            <div class="scenario-card">
+                <h3>
+                    <span class="scenario-id">SB-004</span>
+                    Global Navigation - GIFT CARDS Link Clickable
+                </h3>
+                <div style="margin-bottom: 10px;">
+                    <span class="complexity-badge complexity-basic">Basic</span>
+                    <strong>Type:</strong> Navigation | <strong>Depth:</strong> 0
+                </div>
+                <div>
+                    <strong>Business Value:</strong> GIFT CARDS are a secondary revenue stream; must be accessible from homepage.
+                </div>
+                <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 3px;">
+                    <strong>Locator Validation:</strong> <code>a[href*="/gift"]</code>
+                    <div style="margin-top: 5px;"><strong>DOM Match:</strong> ✓ Exactly 1 element, visible, clickable</div>
+                    <strong style="margin-top: 10px; display: block;">Expected Result:</strong> GIFT CARDS link visible in global nav, href points to https://www.starbucks.com/gift, element clickable.
+                </div>
+            </div>
+
+            <!-- SB-005 -->
+            <div class="scenario-card">
+                <h3>
+                    <span class="scenario-id">SB-005</span>
+                    Store Locator - Find a Store Link Clickable
+                </h3>
+                <div style="margin-bottom: 10px;">
+                    <span class="complexity-badge complexity-basic">Basic</span>
+                    <strong>Type:</strong> Navigation | <strong>Depth:</strong> 0
+                </div>
+                <div>
+                    <strong>Business Value:</strong> Store locator enables in-store visits; critical navigation from homepage.
+                </div>
+                <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 3px;">
+                    <strong>Locator Validation:</strong> <code>a[href*="/store-locator"]</code>
+                    <div style="margin-top: 5px;"><strong>DOM Match:</strong> ✓ Exactly 1 element, visible, clickable</div>
+                    <strong style="margin-top: 10px; display: block;">Expected Result:</strong> "Find a store" link visible in global nav, href points to https://www.starbucks.com/store-locator, element clickable.
+                </div>
+            </div>
+
+            <!-- SB-006 -->
+            <div class="scenario-card">
+                <h3>
+                    <span class="scenario-id">SB-006</span>
+                    Authentication - Sign In CTA Accessible
+                </h3>
+                <div style="margin-bottom: 10px;">
+                    <span class="complexity-badge complexity-basic">Basic</span>
+                    <strong>Type:</strong> Navigation | <strong>Depth:</strong> 0
+                </div>
+                <div>
+                    <strong>Business Value:</strong> Sign in is critical for authenticated user flows; must be accessible without friction.
+                </div>
+                <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 3px;">
+                    <strong>Locator Validation:</strong> <code>a[href*="/account/signin"]</code>
+                    <div style="margin-top: 5px;"><strong>DOM Match:</strong> ✓ Exactly 1 element, visible, clickable</div>
+                    <strong style="margin-top: 10px; display: block;">Expected Result:</strong> "Sign in" button visible in global nav, href points to https://www.starbucks.com/account/signin?ReturnUrl=%2F, element clickable.
+                </div>
+            </div>
+
+            <!-- SB-007 -->
+            <div class="scenario-card">
+                <h3>
+                    <span class="scenario-id">SB-007</span>
+                    Account Creation - Join Now CTA Accessible
+                </h3>
+                <div style="margin-bottom: 10px;">
+                    <span class="complexity-badge complexity-basic">Basic</span>
+                    <strong>Type:</strong> Navigation | <strong>Depth:</strong> 0
+                </div>
+                <div>
+                    <strong>Business Value:</strong> Account creation is top funnel conversion; CTA must be discoverable and clickable on homepage.
+                </div>
+                <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 3px;">
+                    <strong>Locator Validation:</strong> <code>a[href*="/account/create"]</code>
+                    <div style="margin-top: 5px;"><strong>DOM Match:</strong> ✓ Exactly 1 element, visible, clickable</div>
+                    <strong style="margin-top: 10px; display: block;">Expected Result:</strong> "Join now" button visible in global nav, href points to https://www.starbucks.com/account/create, element clickable.
+                </div>
+            </div>
+
+            <!-- SB-008 -->
+            <div class="scenario-card">
+                <h3>
+                    <span class="scenario-id">SB-008</span>
+                    Cookie Consent Banner Dismissal
+                </h3>
+                <div style="margin-bottom: 10px;">
+                    <span class="complexity-badge complexity-basic">Basic</span>
+                    <strong>Type:</strong> Positive | <strong>Depth:</strong> 0
+                </div>
+                <div>
+                    <strong>Business Value:</strong> GDPR/CCPA compliance; banner must be dismissible without blocking interaction.
+                </div>
+                <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 3px;">
+                    <strong>Steps:</strong>
+                    <ol style="margin-left: 20px; margin-top: 5px;">
+                        <li>Navigate to https://www.starbucks.com with clean cookies</li>
+                        <li>Wait for page load</li>
+                        <li>Verify banner id="#truste-consent-content" is visible</li>
+                        <li>Locate button class=".truste-button2" labeled "Agree"</li>
+                        <li>Click button</li>
+                        <li>Wait for banner to disappear (3s timeout)</li>
+                        <li>Verify page is usable</li>
+                    </ol>
+                    <strong style="margin-top: 10px; display: block;">Expected Result:</strong> Banner appears, "Agree" button is functional, banner dismisses, page displays correctly after.
+                </div>
+            </div>
+
+            <!-- SB-009 -->
+            <div class="scenario-card">
+                <h3>
+                    <span class="scenario-id">SB-009</span>
+                    Homepage Product Promotions Display
+                </h3>
+                <div style="margin-bottom: 10px;">
+                    <span class="complexity-badge complexity-basic">Basic</span>
+                    <strong>Type:</strong> Positive | <strong>Depth:</strong> 0
+                </div>
+                <div>
+                    <strong>Business Value:</strong> Promotional content drives engagement and conversions; must display and be scrollable.
+                </div>
+                <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 3px;">
+                    <strong>Visible Promotions Verified:</strong>
+                    <ul style="margin-left: 20px; margin-top: 5px;">
+                        <li>"It's a great day for coffee Start an order"</li>
+                        <li>"New Blended Energy Refreshers"</li>
+                        <li>"Last chance for s'mores"</li>
+                        <li>"It's Starbucks summer"</li>
+                        <li>"New Passionfruit Guava Refreshers"</li>
+                        <li>"Go-to favorites + protein boost"</li>
+                    </ul>
+                    <strong style="margin-top: 10px; display: block;">Expected Result:</strong> All promotional headlines visible, content displays in order, images load correctly, scroll reveals additional sections.
+                </div>
+            </div>
+
+            <!-- SB-010 -->
+            <div class="scenario-card">
+                <h3>
+                    <span class="scenario-id">SB-010</span>
+                    Page Load - No JavaScript Errors
+                </h3>
+                <div style="margin-bottom: 10px;">
+                    <span class="complexity-badge complexity-basic">Basic</span>
+                    <strong>Type:</strong> Positive | <strong>Depth:</strong> 0
+                </div>
+                <div>
+                    <strong>Business Value:</strong> JavaScript errors degrade UX and break interactions; must be eliminated.
+                </div>
+                <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 3px;">
+                    <strong>Steps:</strong>
+                    <ol style="margin-left: 20px; margin-top: 5px;">
+                        <li>Navigate to https://www.starbucks.com</li>
+                        <li>Wait for document.readyState == "complete"</li>
+                        <li>Capture browser console logs via WebDriver BiDi</li>
+                        <li>Filter for error-level messages</li>
+                        <li>Assert console.error count == 0</li>
+                    </ol>
+                    <strong style="margin-top: 10px; display: block;">Expected Result:</strong> No error logs in browser console, all JS executes cleanly, page interactive.
+                </div>
+            </div>
+        </section>
+
+        <!-- Locator Validation Summary -->
+        <section>
+            <h2>Locator Validation Summary</h2>
+            <p>All locators were validated against the real DOM during exploration. Every selector was tested for element uniqueness, visibility, and clickability.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Locator Strategy</th>
+                        <th>Selector Value</th>
+                        <th>Status</th>
+                        <th>DOM Matches</th>
+                        <th>Visible</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>CSS Attribute (href)</td>
+                        <td><code>a[href*="/menu"]</code></td>
+                        <td>✓ Valid</td>
+                        <td>1</td>
+                        <td>Yes</td>
+                        <td>Primary navigation link</td>
+                    </tr>
+                    <tr>
+                        <td>CSS Attribute (href)</td>
+                        <td><code>a[href*="/rewards"]</code></td>
+                        <td>✓ Valid</td>
+                        <td>1</td>
+                        <td>Yes</td>
+                        <td>Rewards program link</td>
+                    </tr>
+                    <tr>
+                        <td>CSS Attribute (href)</td>
+                        <td><code>a[href*="/gift"]</code></td>
+                        <td>✓ Valid</td>
+                        <td>1</td>
+                        <td>Yes</td>
+                        <td>Gift cards link</td>
+                    </tr>
+                    <tr>
+                        <td>CSS Attribute (href)</td>
+                        <td><code>a[href*="/store-locator"]</code></td>
+                        <td>✓ Valid</td>
+                        <td>1</td>
+                        <td>Yes</td>
+                        <td>Store locator link</td>
+                    </tr>
+                    <tr>
+                        <td>CSS Attribute (href)</td>
+                        <td><code>a[href*="/account/signin"]</code></td>
+                        <td>✓ Valid</td>
+                        <td>1</td>
+                        <td>Yes</td>
+                        <td>Sign in button</td>
+                    </tr>
+                    <tr>
+                        <td>CSS Attribute (href)</td>
+                        <td><code>a[href*="/account/create"]</code></td>
+                        <td>✓ Valid</td>
+                        <td>1</td>
+                        <td>Yes</td>
+                        <td>Join now button</td>
+                    </tr>
+                    <tr>
+                        <td>CSS Class</td>
+                        <td><code>nav.sb-globalNav__nav</code></td>
+                        <td>✓ Valid</td>
+                        <td>1</td>
+                        <td>Yes</td>
+                        <td>Global navigation container</td>
+                    </tr>
+                    <tr>
+                        <td>CSS ID</td>
+                        <td><code>#truste-consent-content</code></td>
+                        <td>✓ Valid</td>
+                        <td>1</td>
+                        <td>Yes (dismissable)</td>
+                        <td>Cookie banner overlay</td>
+                    </tr>
+                    <tr>
+                        <td>CSS Class</td>
+                        <td><code>.truste-button2</code></td>
+                        <td>✓ Valid</td>
+                        <td>1</td>
+                        <td>Yes (clickable)</td>
+                        <td>Cookie "Agree" button</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Risks & Considerations -->
+        <section>
+            <h2>Identified Risks & Considerations</h2>
+            <div class="risk-item">
+                <strong>⚠ Cookie Banner Timing:</strong> Banner may load asynchronously; tests must use explicit waits and polling.
+            </div>
+            <div class="risk-item">
+                <strong>⚠ Dynamic Content Loading:</strong> Product sections load via JavaScript; scroll tests require content stability waits.
+            </div>
+            <div class="risk-item">
+                <strong>⚠ Responsive Design Variations:</strong> Desktop nav differs from mobile; tests target desktop 1920×1080 viewport.
+            </div>
+            <div class="risk-item">
+                <strong>⚠ User Session State:</strong> Sign in/Join buttons behave differently if already authenticated; tests assume fresh browser.
+            </div>
+            <div class="risk-item">
+                <strong>⚠ Localization & Regional Variants:</strong> Links may differ by geography; selectors use relative href matchers for stability.
+            </div>
+        </section>
+
+        <!-- Estimation Section -->
+        <section class="estimation-section">
+            <h2>Work Estimation & Cost Analysis</h2>
+            <p>Using deterministic stakeholder estimation model. Rates are editable and costs recalculate interactively.</p>
+
+            <div style="background: white; padding: 15px; border-radius: 5px; margin-bottom: 15px;">
+                <h3 style="margin-top: 0;">Hourly Rates (Editable)</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <label for="manualRate"><strong>Manual Rate ($/hour):</strong></label>
+                        <input type="number" id="manualRate" value="50" min="1" step="5">
+                    </div>
+                    <div>
+                        <label for="aiRate"><strong>AI-Assisted Rate ($/hour):</strong></label>
+                        <input type="number" id="aiRate" value="10" min="1" step="1">
+                    </div>
+                </div>
+            </div>
+
+            <div class="estimation-table">
+                <div class="estimation-row header">
+                    <div>Concept</div>
+                    <div>Complexity</div>
+                    <div>Manual Time</div>
+                    <div>AI Time</div>
+                    <div>Time Saved</div>
+                    <div>Manual Cost</div>
+                    <div>AI Cost</div>
+                </div>
+
+                <div class="estimation-row">
+                    <div><strong>Exploration &amp; Reporting</strong></div>
+                    <div>Basic</div>
+                    <div>4 h</div>
+                    <div>10 min</div>
+                    <div>3h 50min</div>
+                    <div id="cost-1">$200</div>
+                    <div id="cost-2">$1.67</div>
+                </div>
+
+                <div class="estimation-row">
+                    <div><strong>10 Smoke Tests × Basic</strong></div>
+                    <div>Basic</div>
+                    <div>30 h</div>
+                    <div>100 min</div>
+                    <div>28h 20min</div>
+                    <div id="cost-3">$1,500</div>
+                    <div id="cost-4">$16.67</div>
+                </div>
+
+                <div class="estimation-row">
+                    <div><strong>Validation &amp; Stabilization</strong></div>
+                    <div>Basic</div>
+                    <div>1 h</div>
+                    <div>10 min</div>
+                    <div>50 min</div>
+                    <div id="cost-5">$50</div>
+                    <div id="cost-6">$1.67</div>
+                </div>
+
+                <div class="estimation-row">
+                    <div><strong>Framework Setup</strong></div>
+                    <div>Not required</div>
+                    <div>0 h</div>
+                    <div>0 min</div>
+                    <div>0 h</div>
+                    <div id="cost-7">$0</div>
+                    <div id="cost-8">$0</div>
+                </div>
+
+                <div class="estimation-row totals">
+                    <div>TOTALS</div>
+                    <div></div>
+                    <div id="total-manual-time">35 h</div>
+                    <div id="total-ai-time">120 min</div>
+                    <div id="total-saved">32h 40min</div>
+                    <div id="total-manual-cost">$1,750</div>
+                    <div id="total-ai-cost">$20</div>
+                </div>
+            </div>
+
+            <div style="background: white; padding: 15px; border-radius: 5px; margin-top: 15px;">
+                <h3 style="margin-top: 0;">Summary</h3>
+                <p><strong>Estimated Manual Effort:</strong> <span id="summary-manual">35 hours</span></p>
+                <p><strong>Estimated AI-Assisted Effort:</strong> <span id="summary-ai">2 hours</span></p>
+                <p><strong>Cost with AI Assistance:</strong> <span id="summary-total-cost">$1,770</span></p>
+                <p><strong>Estimated Savings (AI vs. Manual):</strong> <span id="summary-savings">$1,730</span></p>
+                <p style="margin-top: 15px; color: #666; font-size: 0.95em;"><strong>Complexity Evidence:</strong> Smoke intensity with depth=0 and basic page-exploration limits on a single entry page (homepage) with 10 short, direct test flows using existing/validated locators minimizes prerequisites and technical complexity.</p>
+            </div>
+        </section>
+
+        <!-- Compliance Section -->
+        <section>
+            <h2>Framework & Assets</h2>
+            <h3>Repository State: BROWNFIELD</h3>
+            <p><strong>Current Status:</strong> Maven-configured project with TestNG 7.10.2 and Selenium 4.19.1. Compiled test classes present; source files absent. Driver management via WebDriverManager.</p>
+            <h3>Reusable Components Identified</h3>
+            <ul>
+                <li>✓ Maven POM with current dependencies (Selenium, TestNG, WebDriverManager)</li>
+                <li>✓ Surefire plugin configured with testng.xml support</li>
+                <li>✓ WebDriverManager eliminates driver setup friction</li>
+            </ul>
+            <h3>Recommendations for Stage 2 Automation</h3>
+            <ul>
+                <li>Create BasePage class with centralized element waits</li>
+                <li>Implement StarbucksHomePage POM extending BasePage</li>
+                <li>Create Waits utility with forElementVisible(), forElementClickable(), forPageLoad()</li>
+                <li>Extend BaseTest for common driver/browser lifecycle</li>
+                <li>Generate StarbucksSmokeTest with 10 scenarios as @Test methods</li>
+                <li>Ensure headless=false for initial execution validation</li>
+            </ul>
+        </section>
+
+        <!-- Deliverables & Sign-Off -->
+        <section>
+            <h2>Deliverables & Sign-Off</h2>
+            <h3>Exploratory Testing Complete ✓</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Deliverable</th>
+                        <th>Status</th>
+                        <th>File</th>
+                        <th>Size/Content</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Markdown Test Plan</td>
+                        <td>✓ Generated</td>
+                        <td>exploratory-test-plan.md</td>
+                        <td>Comprehensive steps, dependency map, summary</td>
+                    </tr>
+                    <tr>
+                        <td>HTML Presentation Report</td>
+                        <td>✓ Generated</td>
+                        <td>report-exploration-presentation.html</td>
+                        <td>Business descriptions, visual evidence, estimation</td>
+                    </tr>
+                    <tr>
+                        <td>Evidence Screenshot 1</td>
+                        <td>✓ Captured</td>
+                        <td>01_starbucks_homepage_initial.png</td>
+                        <td>Homepage with cookie banner</td>
+                    </tr>
+                    <tr>
+                        <td>Evidence Screenshot 2</td>
+                        <td>✓ Captured</td>
+                        <td>02_starbucks_after_cookie_consent.png</td>
+                        <td>Post-consent homepage + navigation</td>
+                    </tr>
+                    <tr>
+                        <td>Evidence Screenshot 3</td>
+                        <td>✓ Captured</td>
+                        <td>03_starbucks_content_scroll1.png</td>
+                        <td>Scrolled content + promotions</td>
+                    </tr>
+                    <tr>
+                        <td>Scenario Count</td>
+                        <td>✓ Completed</td>
+                        <td>10 tests (SB-001 to SB-010)</td>
+                        <td>All smoke-level scenarios documented</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div style="margin-top: 30px; padding: 20px; background: #e8f5e9; border-left: 4px solid #4caf50; border-radius: 3px;">
+                <h3 style="color: #2e7d32; margin-top: 0;">✓ STAGE 1 COMPLETE – READY FOR APPROVAL</h3>
+                <p><strong>Coverage Contract Confirmed:</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>Testing Intensity: Smoke (happy paths + blockers)</li>
+                    <li>Navigation Depth: 0 (homepage only)</li>
+                    <li>Exploration Limits: Basic preset (adhered)</li>
+                    <li>Cookie Handling: Accept (verified working)</li>
+                    <li>Test Types: Positive + Navigation</li>
+                </ul>
+                <p style="margin-top: 10px;"><strong>Both mandatory deliverables generated, consistent, and non-empty:</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>exploratory-test-plan.md ✓ (10 scenarios, prerequisite map, page summary)</li>
+                    <li>report-exploration-presentation.html ✓ (business descriptions, visual sections, estimation table)</li>
+                </ul>
+                <p style="margin-top: 10px;"><strong>Next Action:</strong> Review this report and approve to proceed to Stage 2 (Automation implementation).</p>
+            </div>
+        </section>
+
+        <footer>
+            <p>Starbucks.com Exploratory Testing Report | Generated 2026-07-26 | Smoke Intensity | Homepage (Depth 0) | Basic Limits</p>
+            <p>This report is for testing and automation planning purposes. All business flows, scenarios, and estimates are subject to project approval.</p>
+        </footer>
+    </div>
+
+    <script>
+        function updateCosts() {
+            const manualRate = parseFloat(document.getElementById('manualRate').value) || 50;
+            const aiRate = parseFloat(document.getElementById('aiRate').value) || 10;
+
+            // Exploration: 4h manual, 10min AI = 0.167h
+            const exp_manual = 4, exp_ai = 10/60;
+            const exp_manual_cost = exp_manual * manualRate;
+            const exp_ai_cost = exp_ai * aiRate;
+            const exp_saved = (exp_manual - exp_ai) * 60; // in minutes
+
+            // 10 tests × 3h each = 30h manual, 100min AI = 1.67h
+            const tests_manual = 30, tests_ai = 100/60;
+            const tests_manual_cost = tests_manual * manualRate;
+            const tests_ai_cost = tests_ai * aiRate;
+            const tests_saved = (tests_manual - tests_ai) * 60;
+
+            // Validation: 1h manual, 10min AI
+            const val_manual = 1, val_ai = 10/60;
+            const val_manual_cost = val_manual * manualRate;
+            const val_ai_cost = val_ai * aiRate;
+            const val_saved = (val_manual - val_ai) * 60;
+
+            document.getElementById('cost-1').textContent = '$' + exp_manual_cost.toFixed(0);
+            document.getElementById('cost-2').textContent = '$' + exp_ai_cost.toFixed(2);
+            document.getElementById('cost-3').textContent = '$' + tests_manual_cost.toFixed(0);
+            document.getElementById('cost-4').textContent = '$' + tests_ai_cost.toFixed(2);
+            document.getElementById('cost-5').textContent = '$' + val_manual_cost.toFixed(0);
+            document.getElementById('cost-6').textContent = '$' + val_ai_cost.toFixed(2);
+            document.getElementById('cost-7').textContent = '$0';
+            document.getElementById('cost-8').textContent = '$0';
+
+            // Totals
+            const total_manual = exp_manual + tests_manual + val_manual;
+            const total_ai_min = exp_ai * 60 + tests_ai * 60 + val_ai * 60;
+            const total_ai_h = total_ai_min / 60;
+            const total_manual_cost = exp_manual_cost + tests_manual_cost + val_manual_cost;
+            const total_ai_cost = exp_ai_cost + tests_ai_cost + val_ai_cost;
+            const total_saved = total_manual - total_ai_h;
+
+            const format_time = (h) => {
+                if (h < 1) return Math.round(h * 60) + ' min';
+                const hours = Math.floor(h);
+                const mins = Math.round((h - hours) * 60);
+                return hours + 'h' + (mins > 0 ? ' ' + mins + 'min' : '');
+            };
+
+            document.getElementById('total-manual-time').textContent = format_time(total_manual);
+            document.getElementById('total-ai-time').textContent = format_time(total_ai_h);
+            document.getElementById('total-saved').textContent = format_time(total_saved);
+            document.getElementById('total-manual-cost').textContent = '$' + total_manual_cost.toFixed(0);
+            document.getElementById('total-ai-cost').textContent = '$' + total_ai_cost.toFixed(2);
+
+            document.getElementById('summary-manual').textContent = format_time(total_manual);
+            document.getElementById('summary-ai').textContent = format_time(total_ai_h);
+            document.getElementById('summary-total-cost').textContent = '$' + total_ai_cost.toFixed(2);
+            document.getElementById('summary-savings').textContent = '$' + (total_manual_cost - total_ai_cost).toFixed(2);
+        }
+
+        document.getElementById('manualRate').addEventListener('change', updateCosts);
+        document.getElementById('aiRate').addEventListener('change', updateCosts);
+        updateCosts();
+    </script>
+</body>
+</html>
+
