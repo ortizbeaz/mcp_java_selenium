@@ -45,7 +45,7 @@ Classify each component as reusable, refactorable, replaceable with approval, or
 - Move assertions and scenario orchestration out of Page Objects.
 - Replace `Thread.sleep()` with centralized explicit waits.
 - Consolidate browser setup and teardown.
-- Preserve or introduce centralized browser-mode configuration whose default is visible execution (`headless: false`). A missing value must resolve to `false`; switch to `true` only through an explicit environment variable, JVM property, existing configuration value, or direct user request.
+- Preserve or introduce centralized browser-mode configuration matching the recorded intake choice: `visible` maps to `headless: false`, and `headless` maps to `headless: true`. If no choice is recorded, ask before implementation. Never silently substitute the opposite mode.
 - Enforce destination readiness after every navigation.
 
 # Required plan before edits
@@ -70,7 +70,7 @@ For major structural changes, stop for approval after creating the plan unless t
 When approved:
 
 1. Apply the smallest coherent phase.
-2. Run Maven compilation and relevant tests first with `headless: false`, unless the user explicitly requested headless execution.
+2. Run Maven compilation and relevant tests with the recorded intake browser mode. If it cannot be honored, report the blocker instead of switching modes.
 4. Verify navigation methods wait for destination readiness.
 5. Record results and the effective browser mode in `reports/framework-refactor-result.md`.
 

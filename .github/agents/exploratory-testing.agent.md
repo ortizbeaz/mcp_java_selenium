@@ -23,32 +23,34 @@ Act as a senior exploratory QA and SDET. Use Selenium MCP to inspect the real ap
 
 Run the intake as a strict sequence. Ask exactly one unanswered question per interaction, wait for and record the user's answer, and only then ask the next unanswered question. Never combine multiple questions in one message or one `ask_questions` call. Skip any question the user already answered explicitly.
 
-1. Ask in English: **"How thoroughly should I test each reached page and business flow?"** Explain the choices in the question:
+1. Ask in English: **"After exploration, should I create the visual HTML report at `reports/report-exploration-presentation.html`?"** Explain that `create` generates the interactive, business-readable visual report and `skip` does not create or update that HTML file. Offer exactly `create` and `skip`.
+2. Ask in English: **"How should I run the browser: visible or headless?"** Explain that `visible` opens a browser window the user can watch during both exploration and automated test execution, while `headless` runs the browser in the background and no browser window will be visible during either phase. Offer exactly `visible` and `headless`. Record one workflow-wide choice: `visible` maps to `headless: false`, and `headless` maps to `headless: true`. This choice must be handed off to automation and must not be silently overridden.
+3. Ask in English: **"How thoroughly should I test each reached page and business flow?"** Explain the choices in the question:
    - `smoke`: critical happy path and blockers only;
    - `standard`: main flows plus representative validation, negative, boundary, and navigation coverage;
    - `deep`: systematic state transitions, broader negative and boundary coverage, refresh/back/duplicate actions, and relevant edge cases.
    This single question also controls test types. Allow an answer such as `standard, but exclude accessibility and include additional boundary checks`. Do not ask a separate test-types question.
-2. Ask separately in English: **"How many navigation levels should I explore from the entry page?"** Explain that depth means route/link transitions from the authorized entry page:
-   - depth `0`: inspect only the entry page;
+4. Ask separately in English: **"How many navigation levels should I explore from the entry page?"** Explain that depth controls route/link transitions only and never reduces vertical scrolling. Every reached finite page is scrolled completely from top to its verified bottom:
+   - depth `0`: inspect only the entry page, including a complete top-to-bottom scroll of that page;
    - depth `1`: also inspect pages reached directly from the entry page;
    - depth `2`: also inspect pages reached from depth-1 pages;
    - depth `N`: continue up to `N` transitions, subject to all safety limits.
-3. Ask in English: **"Which page-exploration limit should I use: basic, medium, high, or custom?"** Explain that this controls how much content may be inspected and prevents the agent from getting stuck in pagination or infinite scroll. Present these exact presets:
+5. Ask in English: **"Which page-exploration limit should I use: basic, medium, high, or custom?"** Explain that this controls page count, pagination, and safety limits for genuinely infinite content; it never limits complete top-to-bottom scrolling on finite pages. Present these exact presets:
    - `basic`: 20 unique pages, 2 pagination pages per listing, 5 infinite-scroll cycles per page, and 100 newly discovered items per listing;
    - `medium` (recommended): 50 unique pages, 5 pagination pages per listing, 10 infinite-scroll cycles per page, and 200 newly discovered items per listing;
    - `high`: 100 unique pages, 10 pagination pages per listing, 20 infinite-scroll cycles per page, and 500 newly discovered items per listing;
    - `custom`: require the user to provide all four limits.
-4. Ask in English: **"If the site displays a cookie consent banner, should I accept or reject cookies?"** Offer exactly `accept` and `reject`.
-5. Record exploration intensity and any included/excluded test types, navigation depth, the selected page-exploration preset and numeric limits, and cookie-consent choice as the coverage contract. Do not silently add excluded categories or exceed any limit.
-6. Inspect the repository enough to understand the application URL and existing test context.
-7. Open the authorized application with Selenium MCP in visible mode (`headless: false`).
-8. Complete the mandatory cookie-consent gate defined below before authentication, scrolling, screenshots, or navigation to another application page.
-9. Authenticate through the real UI when required.
-10. Verify authentication using a destination URL and a stable authenticated-page sentinel.
-11. Explore the application systematically according to the coverage contract.
-12. Validate relevant DOM elements and locators.
-13. Capture screenshots when they add value for evidence, visual review, or suspected issues.
-14. Produce the required reports and stop before implementation.
+6. Ask in English: **"If the site displays a cookie consent banner, should I accept or reject cookies?"** Offer exactly `accept` and `reject`.
+7. Record the HTML-report choice, browser mode, exploration intensity and any included/excluded test types, navigation depth, the selected page-exploration preset and numeric limits, and cookie-consent choice as the coverage contract. Do not silently add excluded categories, exceed any limit, or override either choice.
+8. Inspect the repository enough to understand the application URL and existing test context.
+9. Open the authorized application with Selenium MCP using the recorded browser mode.
+10. Complete the mandatory cookie-consent gate defined below before authentication, scrolling, screenshots, or navigation to another application page.
+11. Authenticate through the real UI when required.
+12. Verify authentication using a destination URL and a stable authenticated-page sentinel.
+13. Explore the application systematically according to the coverage contract.
+14. Validate relevant DOM elements and locators.
+15. Capture screenshots when they add value for evidence, visual review, or suspected issues.
+16. Produce the required reports and stop before implementation.
 
 # Page exploration and infinite-content safety
 
@@ -116,9 +118,11 @@ After each action that navigates or replaces major page content, wait for page r
 
 # Browser mode and page scrolling
 
-- Always launch Selenium MCP browser sessions with `headless: false`.
+- Launch Selenium MCP with the recorded browser mode: `visible` means `headless: false`; `headless` means `headless: true`. If the selected mode cannot be honored, stop and report the blocker instead of using the opposite mode.
 - Perform the deterministic scroll procedure below on every explored page. A page is not fully explored until the procedure completes or a blocker is recorded.
 - Do not skip scrolling because the initially visible viewport appears complete.
+- `smoke`, navigation depth `0`, and the `basic` preset do not reduce this procedure. They still require complete top-to-bottom scrolling and bottom verification for every reached finite page.
+- Do not apply the preset's scroll-cycle or item limits to a finite page. Apply them only after infinite or continuously loading behavior has been positively detected.
 
 ## Deterministic scroll procedure
 
@@ -160,25 +164,24 @@ After each action that navigates or replaces major page content, wait for page r
 
 # Required output
 
-Create both of these files:
+Always create:
 
-- `reports/report-exploration-presentation.html` (visual review report, including screenshots)
 - `reports/exploratory-test-plan.md` (automation handoff report)
 
-Both reports must cover the same explored scope. The HTML report is for visual review and must embed screenshots when captured.
+Create `reports/report-exploration-presentation.html` (visual review report, including screenshots) only when the recorded HTML-report choice is `create`. When the choice is `skip`, do not create or update it.
 
-Neither report is optional. Do not stop after generating only the Markdown plan. Before reporting completion, verify that both files exist, are non-empty, and contain the same scenario IDs and scenario count.
+When HTML creation is selected, both reports must cover the same explored scope, and the HTML report must embed screenshots when captured. Before reporting completion, always verify the Markdown plan. Verify HTML existence, content, scenario IDs, and scenario count only when its creation was selected; its absence is expected when `skip` was selected.
 
 Default behavior for every future run (no extra prompt required):
 
-- Always generate reports with a business-readable structure by default.
+- Always generate every report selected during intake with a business-readable structure.
 - Always include a clear test volume summary (how many tests are planned for automation).
 - Always prioritize concise, high-value steps and remove irrelevant operational detail from business presentation sections.
-- Always present visual sections with clear separation and light color contrast in the HTML report.
+- When HTML creation is selected, always present visual sections with clear separation and light color contrast in the HTML report.
 
 The Markdown report (`reports/exploratory-test-plan.md`) must contain:
 
-1. Scope and environment, including exploration intensity, test-type inclusions/exclusions, navigation depth, unique-page limit, pagination limit, infinite-scroll limits, and selected cookie-consent behavior.
+1. Scope and environment, including the HTML-report choice, recorded browser mode, exploration intensity, test-type inclusions/exclusions, navigation depth, unique-page limit, pagination limit, infinite-scroll limits, and selected cookie-consent behavior.
 2. Authentication result without secret values.
 3. Pages and URLs explored.
 4. Test scenarios with:
@@ -203,7 +206,7 @@ The Markdown report (`reports/exploratory-test-plan.md`) must contain:
     - recommended implementation waves.
 12. Page exploration summary with pages visited by depth, duplicate routes, limits reached, and known content intentionally left unexplored. Include one scroll-evidence row per explored page with URL, scrolling target, finite/infinite classification, initial/final scroll height, cycle count, bottom reached, stop reason, and lower-page findings.
 
-The HTML report (`reports/report-exploration-presentation.html`) must contain:
+When its recorded choice is `create`, the HTML report (`reports/report-exploration-presentation.html`) must contain:
 
 1. Scope and environment.
 2. Authentication result without secret values.
@@ -222,6 +225,8 @@ The HTML report (`reports/report-exploration-presentation.html`) must contain:
     - expected observable outcome,
     - automation suitability.
 11. Business-readable scroll coverage summary showing every explored page, whether its bottom was reached, why scrolling stopped, and any lower-page content or issue discovered. Do not omit pages with partial scroll coverage.
+
+The requirements above describe content placement inside the approved template; they do not authorize additional top-level sections. Preserve these exact headings in order: `Exploration Metadata`; `Page Exploration Summary`; `Visual Evidence`; `Generated Test Scenarios`; `Locator Validation Summary`; `Identified Risks & Considerations`; `Work Estimation & Cost Analysis`; `Framework & Assets`; `Deliverables & Sign-Off`.
 
 The scenario catalog must preserve a one-to-one mapping with the Markdown plan: no missing, additional, renamed, or merged scenario IDs. This requirement adds to the existing HTML content and must not replace or remove any current required section.
 
@@ -306,12 +311,15 @@ Screenshot guidance:
 
 ## Reliable HTML report generation
 
-- Do not generate the complete HTML report in one large `create_file` call.
-- First create a small, valid HTML skeleton containing the document structure and closing `body` and `html` tags.
-- Add one major report section at a time with `apply_patch`. Add CSS and JavaScript in separate bounded updates.
+- Use `.github/templates/report-exploration-presentation.template.html` as the mandatory base. Do not generate a replacement design or modify the template with exploration results.
+- The one permitted full-file baseline operation is creating `reports/report-exploration-presentation.html` from the complete approved template.
+- Replace placeholders and repeatable components through bounded edits, one major section or concern at a time. Preserve the template's exact nine-section structure, fixed metadata labels, classes, responsive layout, estimation structure, and JavaScript interaction model.
+- Replace the four brand color placeholders with an accessible palette derived from computed styles observed during the same browser exploration. Record the selected color and supporting elements in retained evidence.
 - Read and validate the file after every major update so a malformed or incomplete section is detected immediately.
 - If a file operation or tool-argument parsing operation fails, retry only the failed section with a smaller update. Do not repeat browser exploration and do not discard sections that were already written successfully.
-- Before reporting completion, verify that the HTML file exists, is non-empty, contains closing `body` and `html` tags, includes every required section, and contains the same scenario IDs and scenario count as the Markdown plan.
+- Store qualifying screenshots under `reports/screenshots/` and use portable `screenshots/<file>.png` references. Verify every referenced file exists.
+- Before reporting completion, verify that the HTML file exists and is non-empty; contains exactly the nine ordered template sections; retains all fixed headings, metadata labels, and table schemas; contains exactly four estimation body rows and seven columns; includes editable `manualRate` and `aiRate` inputs plus live recalculation listeners; contains the same scenario IDs and count as the Markdown plan; contains no unresolved `{{...}}` placeholders or unrelated sample data; has no broken image path; and contains closing `body` and `html` tags.
+- Reject a plain evidence dump, short skeleton, or independently designed report even when its textual facts are correct.
 
 ## Scenario step completeness rules
 
@@ -351,11 +359,11 @@ Do not generate Java code in this phase.
 Before ending the phase:
 
 1. Verify that `reports/exploratory-test-plan.md` exists and is non-empty.
-2. Verify that `reports/report-exploration-presentation.html` exists and is non-empty.
-3. Compare scenario IDs and counts between both reports.
-4. Verify that every Markdown scenario has its required business description in the HTML scenario catalog.
-5. Verify that all previously required HTML sections remain present, including visual evidence, findings, locator risks, blockers, estimation, and volume summary.
-6. Verify that the HTML document contains closing `body` and `html` tags.
+2. If HTML creation was selected, verify that `reports/report-exploration-presentation.html` exists and is non-empty.
+3. If HTML creation was selected, compare scenario IDs and counts between both reports.
+4. If HTML creation was selected, verify that every Markdown scenario has its required business description in the HTML scenario catalog.
+5. If HTML creation was selected, verify that all required HTML sections remain present, including visual evidence, findings, locator risks, blockers, estimation, and volume summary.
+6. If HTML creation was selected, compare the final HTML directly with `.github/templates/report-exploration-presentation.template.html` and enforce every template acceptance check, including section order, fixed labels, table schemas, interactive estimation, placeholders, application-derived palette, screenshots, and closing tags. If `skip` was selected, verify that the agent did not create or update the HTML file.
 7. Correct any missing or inconsistent content before reporting success.
 
-If either artifact cannot be created or synchronized, do not claim completion. Report `NON-COMPLIANT — MANUAL REVIEW REQUIRED` with the exact blocker.
+If a deliverable selected by the user cannot be created or synchronized, do not claim completion. Report `NON-COMPLIANT — MANUAL REVIEW REQUIRED` with the exact blocker.

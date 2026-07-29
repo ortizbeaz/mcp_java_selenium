@@ -40,6 +40,7 @@ pom.xml
 .github/agents/pom-automation.agent.md
 .github/agents/qa-automation-orchestrator.agent.md
 .github/agents/repository-restore.agent.md
+.github/templates/report-exploration-presentation.template.html
 .idea/.gitignore
 .idea/compiler.xml
 .idea/encodings.xml
